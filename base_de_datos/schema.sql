@@ -1,0 +1,109 @@
+-- Esquema relacional de Alerta Higuamo.
+-- Los historiales, servicios y suministros se guardan en tablas hijas.
+-- psql -U postgres -d alertahiguamo -f base_de_datos/schema.sql para ejecutar el schema
+
+CREATE TABLE IF NOT EXISTS incidencias (
+  id TEXT PRIMARY KEY,
+  titulo TEXT NOT NULL,
+  descripcion TEXT NOT NULL DEFAULT '',
+  tipo TEXT NOT NULL,
+  provincia TEXT NOT NULL,
+  municipio TEXT NOT NULL,
+  comunidad TEXT NOT NULL,
+  latitud DOUBLE PRECISION,
+  longitud DOUBLE PRECISION,
+  prioridad TEXT NOT NULL,
+  estado TEXT NOT NULL,
+  reportado_nombre TEXT,
+  reportado_contacto TEXT,
+  afectados_estimados INTEGER NOT NULL DEFAULT 0,
+  fecha_reporte TIMESTAMPTZ NOT NULL,
+  fecha_ultima_modificacion TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS incidencia_historial (
+  id BIGSERIAL PRIMARY KEY,
+  incidencia_id TEXT NOT NULL REFERENCES incidencias(id) ON DELETE CASCADE,
+  fecha TIMESTAMPTZ NOT NULL,
+  accion TEXT NOT NULL,
+  usuario TEXT,
+  orden INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS incidencia_suministros (
+  id BIGSERIAL PRIMARY KEY,
+  incidencia_id TEXT NOT NULL REFERENCES incidencias(id) ON DELETE CASCADE,
+  recurso_id TEXT,
+  nombre TEXT NOT NULL,
+  cantidad NUMERIC NOT NULL,
+  unidad TEXT NOT NULL,
+  fecha TIMESTAMPTZ NOT NULL,
+  orden INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS refugios (
+  id TEXT PRIMARY KEY,
+  nombre TEXT NOT NULL,
+  provincia TEXT NOT NULL,
+  municipio TEXT NOT NULL,
+  direccion TEXT NOT NULL,
+  latitud DOUBLE PRECISION,
+  longitud DOUBLE PRECISION,
+  encargado_nombre TEXT,
+  encargado_telefono TEXT,
+  capacidad_total INTEGER NOT NULL,
+  espacios_ocupados INTEGER NOT NULL,
+  espacios_disponibles INTEGER NOT NULL,
+  estado TEXT NOT NULL,
+  fecha_actualizacion TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS refugio_servicios (
+  id BIGSERIAL PRIMARY KEY,
+  refugio_id TEXT NOT NULL REFERENCES refugios(id) ON DELETE CASCADE,
+  servicio TEXT NOT NULL,
+  orden INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS refugio_historial (
+  id BIGSERIAL PRIMARY KEY,
+  refugio_id TEXT NOT NULL REFERENCES refugios(id) ON DELETE CASCADE,
+  fecha TIMESTAMPTZ NOT NULL,
+  variacion INTEGER NOT NULL DEFAULT 0,
+  ocupados_resultante INTEGER NOT NULL DEFAULT 0,
+  accion TEXT NOT NULL,
+  usuario TEXT,
+  orden INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS recursos (
+  id TEXT PRIMARY KEY,
+  nombre TEXT NOT NULL,
+  categoria TEXT NOT NULL,
+  unidad TEXT NOT NULL,
+  cantidad_total NUMERIC NOT NULL,
+  cantidad_disponible NUMERIC NOT NULL,
+  cantidad_entregada NUMERIC NOT NULL DEFAULT 0,
+  ubicacion_almacen TEXT,
+  provincia TEXT NOT NULL,
+  responsable TEXT,
+  fecha_actualizacion TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS recurso_historial_entregas (
+  id BIGSERIAL PRIMARY KEY,
+  recurso_id TEXT NOT NULL REFERENCES recursos(id) ON DELETE CASCADE,
+  fecha TIMESTAMPTZ NOT NULL,
+  cantidad NUMERIC NOT NULL,
+  unidad TEXT NOT NULL,
+  incidencia_id TEXT,
+  destino TEXT,
+  orden INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_incidencias_estado ON incidencias(estado);
+CREATE INDEX IF NOT EXISTS idx_incidencias_provincia ON incidencias(provincia);
+CREATE INDEX IF NOT EXISTS idx_incidencias_fecha ON incidencias(fecha_reporte DESC);
+CREATE INDEX IF NOT EXISTS idx_refugios_provincia ON refugios(provincia);
+CREATE INDEX IF NOT EXISTS idx_refugios_estado ON refugios(estado);
+CREATE INDEX IF NOT EXISTS idx_recursos_provincia ON recursos(provincia);
