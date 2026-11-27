@@ -1,7 +1,10 @@
--- Esquema relacional de Alerta Higuamo.
--- Los historiales, servicios y suministros se guardan en tablas hijas.
--- psql -U postgres -d alertahiguamo -f base_de_datos/schema.sql para ejecutar el schema
+-- ==========================================================================
+-- ESQUEMA RELACIONAL POSTGRESQL — ALERTA HIGUAMO
+-- Define las tablas principales (incidencias, refugios, recursos), sus tablas
+-- hijas de historial/servicios/suministros y los índices de consulta rápida.
+-- ==========================================================================
 
+-- Tabla principal de incidencias o emergencias reportadas en la Región Higuamo.
 CREATE TABLE IF NOT EXISTS incidencias (
   id TEXT PRIMARY KEY,
   titulo TEXT NOT NULL,
@@ -21,6 +24,7 @@ CREATE TABLE IF NOT EXISTS incidencias (
   fecha_ultima_modificacion TIMESTAMPTZ
 );
 
+-- Tabla hija que almacena la bitácora cronológica de cambios de cada incidencia.
 CREATE TABLE IF NOT EXISTS incidencia_historial (
   id BIGSERIAL PRIMARY KEY,
   incidencia_id TEXT NOT NULL REFERENCES incidencias(id) ON DELETE CASCADE,
@@ -30,6 +34,7 @@ CREATE TABLE IF NOT EXISTS incidencia_historial (
   orden INTEGER NOT NULL
 );
 
+-- Tabla hija que registra los suministros despachados a cada incidencia.
 CREATE TABLE IF NOT EXISTS incidencia_suministros (
   id BIGSERIAL PRIMARY KEY,
   incidencia_id TEXT NOT NULL REFERENCES incidencias(id) ON DELETE CASCADE,
@@ -41,6 +46,7 @@ CREATE TABLE IF NOT EXISTS incidencia_suministros (
   orden INTEGER NOT NULL
 );
 
+-- Tabla principal de refugios oficiales y su capacidad disponible.
 CREATE TABLE IF NOT EXISTS refugios (
   id TEXT PRIMARY KEY,
   nombre TEXT NOT NULL,
@@ -58,6 +64,7 @@ CREATE TABLE IF NOT EXISTS refugios (
   fecha_actualizacion TIMESTAMPTZ
 );
 
+-- Tabla hija con la lista de servicios disponibles en cada refugio (agua, planta eléctrica, etc.).
 CREATE TABLE IF NOT EXISTS refugio_servicios (
   id BIGSERIAL PRIMARY KEY,
   refugio_id TEXT NOT NULL REFERENCES refugios(id) ON DELETE CASCADE,
@@ -65,6 +72,7 @@ CREATE TABLE IF NOT EXISTS refugio_servicios (
   orden INTEGER NOT NULL
 );
 
+-- Tabla hija con el historial de ingresos y egresos de personas en cada refugio.
 CREATE TABLE IF NOT EXISTS refugio_historial (
   id BIGSERIAL PRIMARY KEY,
   refugio_id TEXT NOT NULL REFERENCES refugios(id) ON DELETE CASCADE,
@@ -76,6 +84,7 @@ CREATE TABLE IF NOT EXISTS refugio_historial (
   orden INTEGER NOT NULL
 );
 
+-- Tabla principal del inventario de recursos y suministros humanitarios.
 CREATE TABLE IF NOT EXISTS recursos (
   id TEXT PRIMARY KEY,
   nombre TEXT NOT NULL,
@@ -90,6 +99,7 @@ CREATE TABLE IF NOT EXISTS recursos (
   fecha_actualizacion TIMESTAMPTZ
 );
 
+-- Tabla hija con el registro de entregas realizadas desde cada recurso hacia comunidades o incidencias.
 CREATE TABLE IF NOT EXISTS recurso_historial_entregas (
   id BIGSERIAL PRIMARY KEY,
   recurso_id TEXT NOT NULL REFERENCES recursos(id) ON DELETE CASCADE,
@@ -101,6 +111,7 @@ CREATE TABLE IF NOT EXISTS recurso_historial_entregas (
   orden INTEGER NOT NULL
 );
 
+-- Índices para acelerar los filtros por estado, provincia y ordenamiento por fecha.
 CREATE INDEX IF NOT EXISTS idx_incidencias_estado ON incidencias(estado);
 CREATE INDEX IF NOT EXISTS idx_incidencias_provincia ON incidencias(provincia);
 CREATE INDEX IF NOT EXISTS idx_incidencias_fecha ON incidencias(fecha_reporte DESC);

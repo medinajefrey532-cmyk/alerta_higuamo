@@ -1,15 +1,23 @@
 
+// Importa hooks de React para el ciclo de vida del mapa, referencias al DOM y filtro activo.
 import { useEffect, useRef, useState } from 'react';
+// Importa la librería Leaflet y su hoja de estilos para renderizar el mapa interactivo.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
+// Coordenadas centrales aproximadas de la Región Higuamo para centrar el mapa al iniciar.
 const CENTRO_HIGUAMO = [18.72, -69.45];
 
+// Componente geoespacial que dibuja incidencias (rojo/ámbar) y refugios (verde) sobre OpenStreetMap.
 function MapRegional({ incidencias, refugios }) {
+    // Referencia al div contenedor donde Leaflet monta el mapa.
     const contenedorRef = useRef(null);
+    // Referencia a la instancia del mapa Leaflet para limpiarla al desmontar.
     const mapaRef = useRef(null);
+    // Referencia al grupo de capas donde se agregan y limpian los marcadores dinámicos.
     const capaRef = useRef(null);
 
+    // Estado del filtro visual: 'todos', 'incidencias' o 'refugios'.
     const [filtro, setFiltro] = useState('todos');
 
     // Crear el mapa una sola vez y destruirlo al desmontar el componente

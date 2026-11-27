@@ -1,7 +1,7 @@
 // ==========================================================================
 // PUNTO DE ENTRADA DEL SERVIDOR HTTP — ALERTA HIGUAMO
 // Este archivo levanta el servidor web en el puerto asignado (por defecto 3000)
-// Conecta la API (carpeta api/) con la interfaz web (carpeta interfaz/)
+// Conecta la API (carpeta api/) con el frontend compilado (carpeta dist/)
 // ==========================================================================
 
 // Importa la aplicacion configurada de Express desde la carpeta api/

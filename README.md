@@ -1,115 +1,159 @@
-# ComunidadAlerta Higuamo — Frontend en React + API REST
+# Alerta Higuamo — Sistema de Gestión y Respuesta a Emergencias
 
-> **Universidad Autonoma de Santo Domingo (UASD)**  
-> **Facultad de Ciencias — Escuela de Informatica**  
-> **Proyecto Integrador — Hito: Migracion del Frontend a React**  
-> 
+> **Universidad Autónoma de Santo Domingo (UASD)**  
+> **Facultad de Ciencias — Escuela de Informática**  
+> **Proyecto Final Integrador**  
+>
 > **Integrantes del Equipo:**  
-> • **Jefrey Encarnacion Medina** — Matricula: **100687695**  
-> • **Jomil Jose Mota** — Matricula: **100617004**  
-> 
-> **Region Asignada:** Region Higuamo (Provincias: **San Pedro de Macoris**, **Hato Mayor** y **Monte Plata**)  
-> **Stack Tecnologico:** React 19, Vite 8, JavaScript (ES6+), CSS3 Modular, Leaflet, Node.js, Express, JSON Asincrono  
-> **Repositorio Oficial en GitHub:** [https://github.com/JomilMota/alertaHiguamo-REACT-.git](https://github.com/JomilMota/alertaHiguamo-REACT-.git)  
-
-
----
-
-## 1. Descripcion del Hito: Migracion a React
-
-En este hito se transformo la interfaz tradicional basada en HTML, CSS y JavaScript vainilla en una **Single Page Application (SPA) moderna desarrollada con React y empaquetada con Vite**, reutilizando al 100% la API REST en Node.js y Express construida en el hito anterior.
-
-La aplicacion mantiene intacta la logica de respuesta rapida ante emergencias hidrometeorologicas en la Region Higuamo, permitiendo a los ciudadanos reportar eventos y consultar el estado de su caso, y a los equipos de socorro (Defensa Civil, COE, Bomberos) gestionar incidencias, albergues y suministros humanitarios de forma reactiva e interactiva.
+> • **Jefrey Encarnación Medina** — Matrícula: **100687695**  
+> • **Jomil José Mota** — Matrícula: **100617004**  
+>
+> **Región Asignada:** Región Higuamo (**San Pedro de Macorís**, **Hato Mayor** y **Monte Plata**)  
+> **Repositorio en GitHub:** [https://github.com/medinajefrey532-cmyk/alerta_higuamo](https://github.com/medinajefrey532-cmyk/alerta_higuamo)  
+> **Aplicación Desplegada (Render + Supabase):** [https://alertahiguamo-react.onrender.com](https://alertahiguamo-react.onrender.com)  
+> **Verificación de API en vivo:** [https://alertahiguamo-react.onrender.com/api/health](https://alertahiguamo-react.onrender.com/api/health)
 
 ---
 
-## 2. Cumplimiento de los Requisitos del Hito (UASD)
+## 1. Descripción del Problema y Solución
 
-| Requisito Exigido por la UASD | Estado | Implementacion en el Proyecto |
+Ante eventos hidrometeorológicos y emergencias comunitarias en la **Región Higuamo**, los ciudadanos y los organismos de socorro (Defensa Civil, COE, Bomberos) necesitan un canal centralizado para reportar incidentes, consultar su estado en tiempo real, monitorear la ocupación de albergues y controlar el despacho de suministros humanitarios.
+
+**Alerta Higuamo** resuelve este problema mediante una aplicación web fullstack con flujo completo:
+
+```text
+Usuario → Interfaz React (SPA) → API REST (Express) → Base de Datos PostgreSQL (Supabase) → Respuesta JSON → Actualización dinámica de la interfaz
+```
+
+### Acceso a la Aplicación (Login)
+Para proteger la plataforma desplegada frente a modificaciones no autorizadas, el sistema incluye una pantalla de acceso institucional (`src/components/Login.jsx`) con contraseña predeterminada:
+* **Clave de acceso de demostración:** `higuamo2026`
+
+---
+
+## 2. Cumplimiento de Requisitos del Proyecto Final
+
+| Requisito | Estado | Implementación |
 | :--- | :---: | :--- |
-| **Aplicacion React creada con Vite** | Cumplido | Configurada con Vite 8 (`vite.config.js`), React 19 y `@vitejs/plugin-react`. |
-| **Al menos 4 componentes reutilizables** | Cumplido (Superado) | **9 componentes modulares** en `src/components/`: `Header`, `StatCard`, `IncidentsList`, `DataState`, `ReportForm`, `SearchIncident`, `RefugeManagement`, `ResourceManagement` y `MapRegional`. |
-| **Uso de props para comunicar informacion** | Cumplido | Comunicacion bidireccional mediante paso de datos y callbacks (ej: `StatCard` recibe métricas, `IncidentsList` recibe `onCambiarEstado`, `ReportForm` recibe `onRegistrar`). |
-| **Uso de useState para manejar cambios** | Cumplido | Manejo de estado en `App.jsx` (`seccionActiva`, `incidencias`, `estadisticas`, `refugios`, `recursos`, `loading`, etc.) y estados locales en formularios (`ReportForm`, `SearchIncident`, modales). |
-| **Renderizado de listas de datos de la API** | Cumplido | Mapeo dinamico `.map()` para listar emergencias, albergues, insumos y bitacoras de auditoria con identificadores unicos (`key`). |
-| **Al menos un formulario funcional** | Cumplido | Multiples formularios funcionales: `ReportForm.jsx` (reporte de emergencias), `SearchIncident.jsx` (busqueda por ID) y formularios de variacion de albergues y despachos. |
-| **Consumo de la API propia mediante fetch()** | Cumplido | Modulo centralizado `src/services/api.js` que consume los 17 endpoints de la API (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`). |
-| **Uso de useEffect para carga de datos** | Cumplido | `useEffect` en `App.jsx` para la carga inicial automatica de datos y en `MapRegional.jsx` para la inicializacion y actualizacion del mapa Leaflet. |
-| **Manejo de estados de carga, error y datos** | Cumplido | Componente especializado `DataState.jsx` con accesibilidad ARIA (`role="status"`, `role="alert"`) y estados `loading`, `error`, `empty` en toda la app. |
-| **Actualizacion dinamica sin recargar la pagina** | Cumplido | Arquitectura SPA: la navegacion por pestañas y las mutaciones (registro, cambio de estado, variacion de cupo) actualizan el estado en memoria sin recargar la pagina. |
-| **Criterios de accesibilidad y diseño responsive** | Cumplido | Paleta oficial de emergencias (azul marino `#1B365D`, rojo `#D9381E`, etc.), tipografia legible, atributos semanticos y diseño adaptable a moviles. |
+| **Interfaz desarrollada en React** | Cumplido | SPA con React 19 y Vite 8 (`src/App.jsx`, `src/main.jsx`). |
+| **Componentes reutilizables** | Cumplido | 10 componentes modulares en `src/components/`: `Login`, `Header`, `StatCard`, `IncidentsList`, `ReportForm`, `SearchIncident`, `DataState`, `MapRegional`, `RefugeManagement`, `ResourceManagement`. |
+| **Formularios funcionales y validación** | Cumplido | Formularios controlados en `Login`, `ReportForm`, `SearchIncident`, `RefugeManagement` y `ResourceManagement` con validación en cliente y middlewares en `api/middlewares/validators.js`. |
+| **Consumo de API propia y operaciones CRUD** | Cumplido | Cliente HTTP centralizado en `src/services/api.js` usando `fetch()` para `GET`, `POST`, `PUT`, `PATCH` y `DELETE`. |
+| **Manejo de errores y respuestas JSON** | Cumplido | Todas las respuestas usan JSON estructurado (`success`, `mensaje`, `data`, `errores`) y `api/middlewares/errorHandler.js` captura rutas 404 y errores 500. |
+| **Base de datos y persistencia** | Cumplido | PostgreSQL en la nube (**Supabase**) con esquema relacional en `base_de_datos/schema.sql` y adaptador transaccional en `base_de_datos/storage.js`. |
+| **Diseño responsive y accesibilidad** | Cumplido | CSS3 adaptable a móviles (`src/styles.css`), etiquetas `<label htmlFor>`, atributos `aria-label`, `aria-current`, `role="status"` y `role="alert"`. |
+| **Publicación web y documentación** | Cumplido | Desplegado en **Render** conectado a **Supabase**, con 25 pruebas automatizadas (`npm test`) y código comentado bloque a bloque. |
 
 ---
 
 ## 3. Arquitectura y Estructura del Proyecto
 
 ```text
-alertaHiguamo-REACT-/
-├── .github/workflows/
-│   └── deploy.yml                      # Workflow automatico de despliegue en GitHub Pages
-├── api/                                # Backend Express y API REST (Hito anterior)
-│   ├── controllers/                    # Controladores (incidencias, refugios, recursos, estadisticas)
-│   ├── routes/                         # Enrutadores modulares de la API
-│   ├── middlewares/                    # Validaciones y manejador de errores
-│   ├── tests/                          # Suite con 25 pruebas automatizadas (100% exito)
-│   └── app.js                          # Servidor Express preparado para servir /api y dist/
-├── base_de_datos/                      # Archivos JSON locales de persistencia
-│   ├── incidencias.json
-│   ├── refugios.json
-│   ├── recursos.json
-│   └── storage.js                      # Modulo asincrono con fs.promises
-├── public/                             # Recursos publicos estaticos
-├── src/                                # Frontend React (Vite)
-│   ├── components/                     # Componentes modulares y reutilizables
-│   │   ├── DataState.jsx               # Manejo de estados de carga, error y vacio
-│   │   ├── Header.jsx                  # Encabezado institucional y menu de navegacion
-│   │   ├── IncidentsList.jsx           # Listado interactivo de incidencias y cambio de estado
-│   │   ├── MapRegional.jsx             # Mapa geoespacial Leaflet interactivo
-│   │   ├── RefugeManagement.jsx        # Gestion de albergues con variacion (+/-) y bitacora
-│   │   ├── ReportForm.jsx              # Formulario controlado de reporte ciudadano
-│   │   ├── ResourceManagement.jsx      # Inventario y despacho vinculado a incidencias
-│   │   ├── SearchIncident.jsx          # Formulario de consulta ciudadana por codigo INC-xxx
-│   │   └── StatCard.jsx                # Tarjetas de metricas operativas reutilizables
-│   ├── services/
-│   │   └── api.js                      # Capa de integracion con fetch() a la API REST
-│   ├── App.jsx                         # Componente raiz: estado global y navegacion SPA
-│   ├── main.jsx                        # Punto de entrada de React (createRoot)
-│   └── styles.css                      # Estilos con la paleta de colores institucional
-├── dist/                               # Build de produccion generada por Vite
-├── index.html                          # Plantilla HTML base para Vite y React
-├── package.json                        # Scripts (dev, build, start, test) y dependencias
-├── render.yaml                         # Configuracion para despliegue fullstack en Render
-├── server.js                           # Servidor HTTP para produccion (puerto 3000)
-├── vite.config.js                      # Configuracion de Vite (plugins, proxy /api, base)
-└── README.md                           # Documentacion tecnica de la entrega
+alerta_higuamo/
+├── api/                                # Backend Node.js + Express (API REST)
+│   ├── config/database.js              # Pool de conexiones PostgreSQL/Supabase con SSL
+│   ├── controllers/                    # Lógica CRUD: incidencias, refugios, recursos, estadísticas
+│   ├── middlewares/                    # Validaciones de entrada y manejo de errores JSON
+│   ├── routes/                         # Enrutadores REST por entidad
+│   ├── tests/test-api.js               # Suite con 25 pruebas automatizadas
+│   └── app.js                          # Servidor Express (sirve /api/* y frontend dist/)
+├── base_de_datos/                      # Persistencia relacional
+│   ├── schema.sql                      # Definición de tablas e índices en PostgreSQL
+│   ├── storage.js                      # Adaptador transaccional (readData, writeData, generateId)
+│   └── *.json                          # Datos semilla iniciales para migración
+├── scripts/
+│   └── migrate-json-to-postgres.js     # Crea tablas en Supabase e importa datos semilla
+├── src/                                # Frontend React + Vite
+│   ├── components/                     # 10 componentes modulares reutilizables
+│   ├── services/api.js                 # Cliente fetch() hacia la API REST
+│   ├── App.jsx                         # Estado global, Login y navegación SPA
+│   ├── main.jsx                        # Punto de entrada React
+│   └── styles.css                      # Estilos institucionales responsive
+├── .env.example                        # Plantilla de variables de entorno
+├── package.json                        # Dependencias y scripts (start, dev, build, migrate, test)
+├── render.yaml                         # Configuración de despliegue en Render
+├── server.js                           # Arranque del servidor HTTP en producción/local
+└── vite.config.js                      # Configuración de Vite y proxy /api
 ```
 
 ---
 
-## 4. Componentes Principales y Manejo de Estado
+## 4. Endpoints Principales de la API REST
 
-### 1. `Header.jsx` (Navegacion SPA)
-Permite alternar entre las vistas (*Inicio*, *Reportar*, *Consultar*, *Registro*, *Mapa*, *Refugios*, *Recursos*) mediante el cambio del estado `seccionActiva` sin recargar el navegador.
-
-### 2. `StatCard.jsx` (Métricas Reutilizables)
-Componente reutilizable que recibe propiedades (`titulo`, `valor`, `descripcion`, `name`) para renderizar las métricas consolidadas en el banner inicial.
-
-### 3. `ReportForm.jsx` (Formulario Controlado)
-Gestiona un estado local `formulario` con `useState` para vincular los inputs de titulo, tipo, provincia, comunidad, prioridad y afectados estimados, validando los datos antes de enviarlos mediante `POST /api/incidencias`.
-
-### 4. `IncidentsList.jsx` (Renderizado de Listas)
-Itera sobre la coleccion de incidencias recibida por props, muestra badges con codigo de color segun la prioridad y permite al coordinador cambiar el estado operativo en vivo mediante el callback `onCambiarEstado`.
-
-### 5. `DataState.jsx` (Manejo de Estados de Carga y Error)
-Componente de soporte que evalua las condiciones `loading`, `error` y `empty`, mostrando mensajes descriptivos con atributos de accesibilidad (`role="status"`, `role="alert"`).
+| Recurso | Método | Endpoint | Descripción |
+| :--- | :--- | :--- | :--- |
+| **Salud** | `GET` | `/api/health` | Verifica operatividad de Express y conexión real a PostgreSQL (`SELECT 1`). |
+| **Incidencias** | `GET` | `/api/incidencias` | Lista emergencias con filtros opcionales (`provincia`, `estado`, `prioridad`, `tipo`, `search`, `soloActivas`). |
+| **Incidencias** | `GET` | `/api/incidencias/:id` | Consulta una incidencia por código (`INC-001`) con su historial. |
+| **Incidencias** | `POST` | `/api/incidencias` | Registra una nueva emergencia validando campos obligatorios. |
+| **Incidencias** | `PUT` | `/api/incidencias/:id` | Actualiza completamente los datos de una incidencia. |
+| **Incidencias** | `PATCH` | `/api/incidencias/:id/estado` | Cambia el estado (`pendiente`, `en_proceso`, `atendida`, `cerrada`) y registra bitácora. |
+| **Incidencias** | `DELETE` | `/api/incidencias/:id` | Elimina una incidencia del registro. |
+| **Refugios** | `GET` | `/api/refugios` | Lista albergues oficiales (filtros por `provincia`, `estado`, `soloDisponibles`, `search`). |
+| **Refugios** | `GET` | `/api/refugios/:id` | Consulta un refugio y su historial de ocupación. |
+| **Refugios** | `POST` | `/api/refugios` | Registra un nuevo refugio. |
+| **Refugios** | `PUT` | `/api/refugios/:id` | Actualiza los datos generales de un refugio. |
+| **Refugios** | `PATCH` | `/api/refugios/:id/capacidad` | Registra ingresos (`+`) o egresos (`-`) validando cupo disponible. |
+| **Refugios** | `DELETE` | `/api/refugios/:id` | Elimina un refugio. |
+| **Recursos** | `GET` | `/api/recursos` | Lista el inventario de suministros humanitarios. |
+| **Recursos** | `GET` | `/api/recursos/:id` | Consulta un suministro por su código (`REC-001`). |
+| **Recursos** | `POST` | `/api/recursos` | Registra un nuevo suministro en almacén. |
+| **Recursos** | `PUT` | `/api/recursos/:id` | Actualiza los datos de un recurso. |
+| **Recursos** | `PATCH` | `/api/recursos/:id/entrega` | Despacha insumos hacia una comunidad o incidencia vinculada descontando stock. |
+| **Recursos** | `DELETE` | `/api/recursos/:id` | Elimina un recurso del inventario. |
+| **Estadísticas** | `GET` | `/api/estadisticas` | Consolida métricas en tiempo real de incidencias, refugios y suministros. |
 
 ---
 
+## 5. Instalación, Configuración y Ejecución
+
+### Requisitos previos
+* **Node.js** 18 o superior (probado en Node 20–24).
+* Una base de datos **PostgreSQL** (por ejemplo, **Supabase**).
+
+### Pasos para ejecutar en local
+
+1. **Clonar el repositorio e instalar dependencias:**
+   ```bash
+   git clone https://github.com/medinajefrey532-cmyk/alerta_higuamo.git
+   cd alerta_higuamo
+   npm install
+   ```
+
+2. **Configurar variables de entorno:**
+   Copia `.env.example` a `.env` en la raíz del proyecto y coloca tu cadena de conexión de Supabase/PostgreSQL:
+   ```env
+   DATABASE_URL=postgresql://postgres.<PROJECT-REF>:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres
+   PGSSL=true
+   PORT=3000
+   ```
+
+3. **Crear tablas y cargar datos iniciales en Supabase:**
+   ```bash
+   npm run migrate
+   ```
+
+4. **Ejecutar pruebas automatizadas de la API (25 pruebas):**
+   ```bash
+   npm test
+   ```
+
+5. **Compilar el frontend y levantar la aplicación completa:**
+   ```bash
+   npm run build
+   npm start
+   ```
+   Luego abre `http://localhost:3000` en el navegador.
+
+   *(Opcional para desarrollo con recarga en vivo de Vite: ejecuta `npm start` en una terminal y `npm run dev` en otra, accediendo a `http://localhost:5173`).*
 
 ---
 
+## 6. Despliegue en Producción (Render + Supabase)
 
-
----
-
-
+1. Crear un proyecto en **Supabase** y copiar la URI del **Session Pooler** (puerto `5432`).
+2. Ejecutar `npm run migrate` una vez para crear las tablas (`schema.sql`) e importar los registros iniciales.
+3. En **Render**, crear un **Web Service** conectado al repositorio de GitHub usando:
+   * **Build Command:** `npm install && npm run build`
+   * **Start Command:** `npm start`
+   * **Variables de entorno:** `NODE_ENV=production`, `PGSSL=true` y `DATABASE_URL=<URI_SUPABASE>`.

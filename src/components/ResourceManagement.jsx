@@ -1,8 +1,10 @@
 
+// Importa hooks de React, el cliente HTTP de la API y el componente de estados de carga/error.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api';
 import DataState from './DataState';
 
+// Valores iniciales para el formulario de registro de un nuevo recurso humanitario.
 const FORMULARIO_INICIAL = {
     nombre: '',
     categoria: '',
@@ -13,13 +15,16 @@ const FORMULARIO_INICIAL = {
     responsable: ''
 };
 
+// Catálogo oficial de las tres provincias de la Región Higuamo para los selectores.
 const PROVINCIAS = [
     'San Pedro de Macorís',
     'Hato Mayor',
     'Monte Plata'
 ];
 
+// Componente de inventario y despacho: administra suministros y los vincula a incidencias activas.
 function ResourceManagement({ onActualizarEstadisticas }) {
+    // Estados de listas principales (recursos e incidencias), formularios y despachos por tarjeta.
     const [recursos, setRecursos] = useState([]);
     const [incidencias, setIncidencias] = useState([]);
 
@@ -27,6 +32,7 @@ function ResourceManagement({ onActualizarEstadisticas }) {
     const [editando, setEditando] = useState(null);
     const [despachos, setDespachos] = useState({});
 
+    // Estados de control de interfaz: modal de alta, carga inicial, guardado y mensajes de retroalimentación.
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [loading, setLoading] = useState(true);
     const [guardando, setGuardando] = useState(false);
@@ -34,6 +40,7 @@ function ResourceManagement({ onActualizarEstadisticas }) {
     const [error, setError] = useState('');
     const [mensaje, setMensaje] = useState('');
 
+    // Descarga en paralelo el inventario de recursos y el listado de incidencias desde la API.
     const cargarDatos = useCallback(async () => {
         try {
             setLoading(true);

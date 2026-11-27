@@ -1,9 +1,13 @@
 
+// Importa useState para controlar el código escrito en el buscador.
 import { useState } from 'react';
 
+// Componente de consulta ciudadana: permite buscar una emergencia por su código INC-xxx y ver su historial.
 function SearchIncident({ onBuscar, loading, resultado, error }) {
+    // Estado controlado para el texto ingresado en el campo de búsqueda.
     const [codigo, setCodigo] = useState('');
 
+    // Maneja el envío del formulario evitando la recarga y disparando la consulta a la API.
     function manejarEnvio(e) {
         e.preventDefault();
 

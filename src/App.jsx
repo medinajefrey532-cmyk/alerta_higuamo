@@ -1,6 +1,13 @@
 
+// ==========================================================================
+// COMPONENTE RAÍZ DE LA APLICACIÓN SPA — ALERTA HIGUAMO
+// Controla el acceso (Login), la navegación entre secciones y la comunicación con la API
+// ==========================================================================
+
+// Importa hooks de React para manejar efectos secundarios y estados globales.
 import { useEffect, useState } from 'react';
 
+// Importa los componentes modulares de la interfaz.
 import Header from './components/Header';
 import StatCard from './components/StatCard';
 import IncidentsList from './components/IncidentsList';
@@ -10,26 +17,39 @@ import DataState from './components/DataState';
 import MapRegional from './components/MapRegional';
 import ResourceManagement from './components/ResourceManagement';
 import RefugeManagement from './components/RefugeManagement';
+import Login from './components/Login';
 
+// Importa la capa de servicio que realiza las llamadas fetch() a la API REST.
 import { api } from './services/api';
 
+// Componente principal de la aplicación.
 function App() {
+    // Estado de autenticación persistido en sessionStorage para proteger el acceso en la web.
+    const [autenticado, setAutenticado] = useState(
+        () => sessionStorage.getItem('alerta_higuamo_auth') === 'true'
+    );
+    // Estado que controla qué pestaña/sección de la SPA está activa en pantalla.
     const [seccionActiva, setSeccionActiva] = useState('inicio');
 
+    // Estados globales con los datos descargados desde PostgreSQL a través de la API.
     const [incidencias, setIncidencias] = useState([]);
     const [estadisticas, setEstadisticas] = useState(null);
     const [refugios, setRefugios] = useState([]);
     const [recursos, setRecursos] = useState([]);
 
+    // Estados de carga y error para las peticiones iniciales.
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
+    // Estados de carga específicos para el formulario de reporte y el buscador por código.
     const [registrando, setRegistrando] = useState(false);
     const [consultando, setConsultando] = useState(false);
 
+    // Estados para mostrar el resultado o error de una consulta individual por ID.
     const [resultadoConsulta, setResultadoConsulta] = useState(null);
     const [errorConsulta, setErrorConsulta] = useState('');
 
+    // Mensaje de confirmación o alerta mostrado tras acciones del usuario.
     const [mensaje, setMensaje] = useState('');
 
     // Cargar los datos iniciales de la API
@@ -72,9 +92,26 @@ function App() {
         }
     }
 
+    // Efecto que dispara la carga inicial de datos solo cuando el usuario está autenticado.
     useEffect(() => {
-        cargarDatos();
-    }, []);
+        if (autenticado) {
+            cargarDatos();
+        }
+    }, [autenticado]);
+
+    // Guarda la sesión en sessionStorage y desbloquea la interfaz principal.
+    function iniciarSesion() {
+        sessionStorage.setItem('alerta_higuamo_auth', 'true');
+        setAutenticado(true);
+    }
+
+    // Limpia la sesión almacenada y regresa inmediatamente a la pantalla de Login.
+    function cerrarSesion() {
+        sessionStorage.removeItem('alerta_higuamo_auth');
+        setAutenticado(false);
+        setSeccionActiva('inicio');
+        setMensaje('');
+    }
 
     // Registrar una emergencia
     async function registrarIncidencia(datos) {
@@ -367,6 +404,12 @@ function App() {
     }
 
 
+    // Si el usuario aún no ha iniciado sesión, muestra únicamente la pantalla de Login institucional.
+    if (!autenticado) {
+        return <Login onIniciarSesion={iniciarSesion} />;
+    }
+
+    // Renderiza la estructura completa de la SPA: cabecera, sección activa y pie de página.
     return (
         <>
             <Header
@@ -375,6 +418,7 @@ function App() {
                     setSeccionActiva(seccion);
                     setMensaje('');
                 }}
+                onCerrarSesion={cerrarSesion}
             />
 
             <main className="contenedor">

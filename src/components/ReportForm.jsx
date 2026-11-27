@@ -1,6 +1,9 @@
+// Importa useState para controlar todos los campos del formulario de reporte ciudadano.
 import { useState } from 'react';
 
+// Componente controlado que valida y envía nuevos reportes de emergencia mediante POST /api/incidencias.
 function ReportForm({ onRegistrar, loading }) {
+    // Estado inicial con todos los campos requeridos y opcionales del reporte.
     const [formulario, setFormulario] = useState({
         titulo: '',
         descripcion: '',
@@ -16,6 +19,7 @@ function ReportForm({ onRegistrar, loading }) {
         }
     });
 
+    // Actualiza dinámicamente el campo modificado usando la propiedad name del input o select.
     function manejarCambio(e) {
         const { name, value } = e.target;
 
@@ -25,6 +29,7 @@ function ReportForm({ onRegistrar, loading }) {
         }));
     }
 
+    // Envía los datos al padre (App.jsx) y limpia el formulario si el registro en la API fue exitoso.
     async function manejarEnvio(e) {
         e.preventDefault();
 

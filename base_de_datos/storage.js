@@ -1,30 +1,44 @@
-// Adaptador relacional PostgreSQL.
-// Conserva la interfaz readData/writeData para no tener que reescribir los controladores.
+// ==========================================================================
+// ADAPTADOR RELACIONAL POSTGRESQL — ALERTA HIGUAMO
+// Traduce las operaciones readData / writeData hacia tablas SQL en PostgreSQL
+// manteniendo compatibilidad total con los controladores de la API REST.
+// ==========================================================================
+
+// Importa el pool compartido de conexiones a PostgreSQL/Supabase.
 const pool = require('../api/config/database');
 
+// Conjunto cerrado de entidades permitidas para prevenir nombres de tabla inválidos.
 const ENTIDADES = new Set(['incidencias', 'refugios', 'recursos']);
 
+// Valida que la entidad solicitada pertenezca al catálogo permitido del sistema.
 function validarEntidad(entity) {
   if (!ENTIDADES.has(entity)) throw new Error(`Entidad no permitida: ${entity}`);
 }
 
+// Convierte fechas SQL a formato ISO 8601 estándar (o null si no existe valor).
 function iso(value) {
   return value == null ? null : new Date(value).toISOString();
 }
 
+// Lee todos los registros de una entidad desde PostgreSQL reconstruyendo sus arreglos hijos (historial, servicios, suministros).
 async function readData(entity) {
   validarEntidad(entity);
+  // Solicita un cliente del pool para ejecutar las consultas de lectura.
   const client = await pool.connect();
 
   try {
+    // Caso 1: Lectura de incidencias junto con su historial de auditoría y suministros recibidos.
     if (entity === 'incidencias') {
+      // Ejecuta en paralelo las 3 consultas SQL para optimizar el tiempo de respuesta.
       const [main, history, supplies] = await Promise.all([
         client.query('SELECT * FROM incidencias ORDER BY id'),
         client.query('SELECT * FROM incidencia_historial ORDER BY incidencia_id, orden'),
         client.query('SELECT * FROM incidencia_suministros ORDER BY incidencia_id, orden')
       ]);
 
+      // Agrupa los historiales en memoria indexados por incidencia_id.
       const histories = new Map();
+      // Agrupa los suministros recibidos en memoria indexados por incidencia_id.
       const received = new Map();
       for (const h of history.rows) {
         if (!histories.has(h.incidencia_id)) histories.set(h.incidencia_id, []);
@@ -40,6 +54,7 @@ async function readData(entity) {
         });
       }
 
+      // Transforma cada fila SQL al formato JSON esperado por los controladores y React.
       return main.rows.map(r => {
         const item = {
           id: r.id, titulo: r.titulo, descripcion: r.descripcion, tipo: r.tipo,
@@ -55,6 +70,7 @@ async function readData(entity) {
       });
     }
 
+    // Caso 2: Lectura de refugios junto con sus servicios básicos y bitácora de ocupación.
     if (entity === 'refugios') {
       const [main, services, history] = await Promise.all([
         client.query('SELECT * FROM refugios ORDER BY id'),
@@ -86,6 +102,7 @@ async function readData(entity) {
       }));
     }
 
+    // Caso 3: Lectura de recursos de inventario junto con su historial de entregas.
     const [main, history] = await Promise.all([
       client.query('SELECT * FROM recursos ORDER BY id'),
       client.query('SELECT * FROM recurso_historial_entregas ORDER BY recurso_id, orden')
@@ -106,19 +123,24 @@ async function readData(entity) {
       historialEntregas: historyMap.get(r.id) || [], fechaActualizacion: iso(r.fecha_actualizacion)
     }));
   } finally {
+    // Libera siempre la conexión de vuelta al pool aunque ocurra un error.
     client.release();
   }
 }
 
+// Persiste el arreglo completo de una entidad dentro de una transacción atómica (BEGIN / COMMIT / ROLLBACK).
 async function writeData(entity, data) {
   validarEntidad(entity);
   if (!Array.isArray(data)) throw new TypeError('writeData espera un arreglo.');
   const client = await pool.connect();
 
   try {
+    // Inicia la transacción SQL para asegurar integridad de datos.
     await client.query('BEGIN');
+    // Aplica un bloqueo lógico por entidad para evitar escrituras simultáneas conflictivas.
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [entity]);
 
+    // Inserta o reemplaza las incidencias y sus tablas hijas (historial y suministros).
     if (entity === 'incidencias') {
       await client.query('DELETE FROM incidencias');
       for (const x of data) {
@@ -147,6 +169,7 @@ async function writeData(entity, data) {
         }
       }
     } else if (entity === 'refugios') {
+      // Inserta o reemplaza los refugios y sus tablas hijas (servicios y bitácora).
       await client.query('DELETE FROM refugios');
       for (const x of data) {
         const c = x.coordenadas || {};
@@ -176,6 +199,7 @@ async function writeData(entity, data) {
         }
       }
     } else {
+      // Inserta o reemplaza los recursos de inventario y su historial de entregas.
       await client.query('DELETE FROM recursos');
       for (const x of data) {
         await client.query(
@@ -198,15 +222,19 @@ async function writeData(entity, data) {
       }
     }
 
+    // Confirma todos los cambios de la transacción en PostgreSQL.
     await client.query('COMMIT');
   } catch (error) {
+    // Revierte la transacción ante cualquier fallo para no dejar datos a medias.
     await client.query('ROLLBACK');
     throw error;
   } finally {
+    // Devuelve el cliente al pool de conexiones.
     client.release();
   }
 }
 
+// Genera el siguiente identificador secuencial con formato PREFIJO-001 (ej. INC-004, REF-004, REC-005).
 function generateId(prefix, existingItems = []) {
   const numbers = existingItems
     .map(item => {
@@ -218,4 +246,5 @@ function generateId(prefix, existingItems = []) {
   return `${prefix}-${String(next).padStart(3, '0')}`;
 }
 
+// Exporta las tres utilidades de persistencia consumidas por los controladores.
 module.exports = { readData, writeData, generateId };

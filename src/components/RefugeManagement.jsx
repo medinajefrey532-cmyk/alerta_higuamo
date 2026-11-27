@@ -1,8 +1,10 @@
 
+// Importa hooks de React, el cliente HTTP de la API y el componente de estados de carga/error.
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import DataState from './DataState';
 
+// Plantilla vacía para reiniciar el formulario de registro de un nuevo albergue.
 const FORM_INICIAL = {
     nombre: '',
     provincia: '',
@@ -13,19 +15,24 @@ const FORM_INICIAL = {
     encargadoTelefono: ''
 };
 
+// Componente de gestión de refugios: lista albergues, registra nuevos, ajusta ocupación (+/-) y muestra historial.
 function RefugeManagement({ onActualizarEstadisticas }) {
+    // Estados principales para almacenar la lista de refugios, carga, errores y avisos al usuario.
     const [refugios, setRefugios] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [mensaje, setMensaje] = useState('');
 
+    // Estados para controlar la visibilidad y los datos del formulario de creación.
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [formulario, setFormulario] = useState(FORM_INICIAL);
 
+    // Estados para variaciones de cupo por refugio, modal de historial y modal de edición.
     const [variaciones, setVariaciones] = useState({});
     const [historialActivo, setHistorialActivo] = useState(null);
     const [editando, setEditando] = useState(null);
 
+    // Consulta todos los refugios desde GET /api/refugios y actualiza el estado local.
     async function cargarRefugios() {
         try {
             setLoading(true);
@@ -41,10 +48,12 @@ function RefugeManagement({ onActualizarEstadisticas }) {
         }
     }
 
+    // Carga los refugios automáticamente la primera vez que se monta la vista.
     useEffect(() => {
         cargarRefugios();
     }, []);
 
+    // Actualiza el estado del formulario controlado cuando el usuario escribe en un campo.
     function cambiarFormulario(e) {
         setFormulario(actual => ({
             ...actual,
@@ -52,6 +61,7 @@ function RefugeManagement({ onActualizarEstadisticas }) {
         }));
     }
 
+    // Envía un nuevo refugio a POST /api/refugios y refresca tanto la lista como las estadísticas globales.
     async function registrarRefugio(e) {
         e.preventDefault();
 
@@ -83,6 +93,7 @@ function RefugeManagement({ onActualizarEstadisticas }) {
         }
     }
 
+    // Valida la variación (+ ingreso / - egreso) y la envía a PATCH /api/refugios/:id/capacidad.
     async function registrarVariacion(refugio) {
         const variacion = Number(variaciones[refugio.id]);
 

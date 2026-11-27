@@ -1,7 +1,15 @@
 
+// ==========================================================================
+// CAPA DE SERVICIO HTTP (CLIENTE DE LA API REST) — ALERTA HIGUAMO
+// Centraliza todas las peticiones fetch() desde React hacia /api/*
+// ==========================================================================
+
+// Prefijo relativo de la API; en desarrollo lo redirige Vite y en producción lo sirve Express.
 const API_URL = '/api';
 
+// Función auxiliar genérica que ejecuta fetch(), parsea JSON y lanza un Error claro si la API responde fallo.
 async function request(endpoint, options = {}) {
+    // Envía la petición HTTP al endpoint indicado agregando Content-Type JSON cuando hay body.
     const response = await fetch(`${API_URL}${endpoint}`, {
         ...options,
         headers: {
@@ -10,8 +18,10 @@ async function request(endpoint, options = {}) {
         }
     });
 
+    // Convierte la respuesta del servidor de texto JSON a objeto JavaScript.
     const result = await response.json();
 
+    // Si el código HTTP no es 2xx o la API indica success: false, lanza un error legible para la UI.
     if (!response.ok || result.success === false) {
         throw new Error(
             result.errores?.join(' ') ||
@@ -20,9 +30,11 @@ async function request(endpoint, options = {}) {
         );
     }
 
+    // Devuelve el cuerpo JSON completo al componente que realizó la llamada.
     return result;
 }
 
+// Objeto exportado con todos los métodos CRUD organizados por recurso.
 export const api = {
     // INCIDENCIAS
     obtenerIncidencias: (filtros = '') =>
