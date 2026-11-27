@@ -6,7 +6,9 @@
 >
 > **Integrantes del Equipo:**  
 > • **Jefrey Encarnación Medina** — Matrícula: **100687695**  
-> • **Jomil José Mota** — Matrícula: **100617004**  
+> • **Jomil José Mota** — Matrícula: **100617004**
+> • **Felix De los Santos** — Matrícula: **CF3167**
+> 
 >
 > **Región Asignada:** Región Higuamo (**San Pedro de Macorís**, **Hato Mayor** y **Monte Plata**)  
 > **Repositorio en GitHub:** [https://github.com/medinajefrey532-cmyk/alerta_higuamo](https://github.com/medinajefrey532-cmyk/alerta_higuamo)  
