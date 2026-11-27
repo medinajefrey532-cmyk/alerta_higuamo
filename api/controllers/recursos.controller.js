@@ -150,18 +150,65 @@ async function actualizarRecurso(req, res, next) {
     const actual = recursos[index];
     const ahora = new Date().toISOString();
 
-    // Objeto con datos actualizados manteniendo valores previos si no fueron enviados
+    const nombre = req.body.nombre !== undefined ? String(req.body.nombre).trim() : actual.nombre;
+    const unidad = req.body.unidad !== undefined ? String(req.body.unidad).trim() : actual.unidad;
+    if (nombre.length < 3) {
+      return res.status(400).json({
+        success: false,
+        mensaje: 'El nombre del recurso debe tener al menos 3 caracteres.'
+      });
+    }
+    if (!unidad) {
+      return res.status(400).json({
+        success: false,
+        mensaje: 'La unidad de medida del recurso es obligatoria.'
+      });
+    }
+
+    const cantidadEntregada = req.body.cantidadEntregada !== undefined
+      ? Number(req.body.cantidadEntregada)
+      : Number(actual.cantidadEntregada || 0);
+    const cantidadTotal = req.body.cantidadTotal !== undefined
+      ? Number(req.body.cantidadTotal)
+      : Number(actual.cantidadTotal);
+
+    if (!Number.isFinite(cantidadTotal) || cantidadTotal < 0 || !Number.isFinite(cantidadEntregada) || cantidadEntregada < 0) {
+      return res.status(400).json({
+        success: false,
+        mensaje: 'Las cantidades del recurso deben ser números válidos mayores o iguales a 0.'
+      });
+    }
+
+    if (cantidadTotal < cantidadEntregada) {
+      return res.status(400).json({
+        success: false,
+        mensaje: `La cantidad total (${cantidadTotal}) no puede ser menor que la cantidad ya entregada (${cantidadEntregada}).`
+      });
+    }
+
+    const cantidadDisponible = req.body.cantidadDisponible !== undefined
+      ? Number(req.body.cantidadDisponible)
+      : Math.max(0, cantidadTotal - cantidadEntregada);
+
+    if (!Number.isFinite(cantidadDisponible) || cantidadDisponible < 0 || cantidadDisponible + cantidadEntregada > cantidadTotal) {
+      return res.status(400).json({
+        success: false,
+        mensaje: 'La cantidad disponible es incoherente con la cantidad total y entregada.'
+      });
+    }
+
+    // Objeto con datos actualizados manteniendo coherencia de inventario
     const actualizado = {
       ...actual,
-      nombre: req.body.nombre ? req.body.nombre.trim() : actual.nombre,
-      categoria: req.body.categoria ? req.body.categoria.trim().toLowerCase() : actual.categoria,
-      unidad: req.body.unidad ? req.body.unidad.trim() : actual.unidad,
-      cantidadTotal: req.body.cantidadTotal !== undefined ? Number(req.body.cantidadTotal) : actual.cantidadTotal,
-      cantidadDisponible: req.body.cantidadDisponible !== undefined ? Number(req.body.cantidadDisponible) : actual.cantidadDisponible,
-      cantidadEntregada: req.body.cantidadEntregada !== undefined ? Number(req.body.cantidadEntregada) : actual.cantidadEntregada,
-      ubicacionAlmacen: req.body.ubicacionAlmacen ? req.body.ubicacionAlmacen.trim() : actual.ubicacionAlmacen,
+      nombre,
+      categoria: req.body.categoria ? String(req.body.categoria).trim().toLowerCase() : actual.categoria,
+      unidad,
+      cantidadTotal,
+      cantidadDisponible,
+      cantidadEntregada,
+      ubicacionAlmacen: req.body.ubicacionAlmacen !== undefined ? String(req.body.ubicacionAlmacen).trim() : actual.ubicacionAlmacen,
       provincia: req.body.provincia || actual.provincia,
-      responsable: req.body.responsable ? req.body.responsable.trim() : actual.responsable,
+      responsable: req.body.responsable !== undefined ? String(req.body.responsable).trim() : actual.responsable,
       fechaActualizacion: ahora
     };
 

@@ -95,14 +95,18 @@ function ResourceManagement({ onActualizarEstadisticas }) {
         setEditando({
             id: recurso.id,
             nombre: recurso.nombre || '',
-            categoria: recurso.categoria || '',
+            categoria: recurso.categoria || 'otros',
             unidad: recurso.unidad || '',
+            cantidadTotal: recurso.cantidadTotal ?? 0,
+            cantidadEntregada: recurso.cantidadEntregada ?? 0,
             provincia: recurso.provincia || '',
             ubicacionAlmacen: recurso.ubicacionAlmacen || '',
             responsable: recurso.responsable || ''
         });
 
+        setMostrarFormulario(false);
         setMensaje('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function registrarRecurso(e) {
@@ -160,6 +164,23 @@ function ResourceManagement({ onActualizarEstadisticas }) {
             return;
         }
 
+        if (!editando.unidad.trim()) {
+            setMensaje('La unidad de medida es obligatoria.');
+            return;
+        }
+
+        const cantidadTotal = Number(editando.cantidadTotal);
+        const cantidadEntregada = Number(editando.cantidadEntregada || 0);
+        if (!Number.isInteger(cantidadTotal) || cantidadTotal < 0) {
+            setMensaje('La cantidad total debe ser un número entero mayor o igual a cero.');
+            return;
+        }
+
+        if (cantidadTotal < cantidadEntregada) {
+            setMensaje(`La cantidad total no puede ser menor que lo ya entregado (${cantidadEntregada}).`);
+            return;
+        }
+
         try {
             setGuardando(true);
             setMensaje('');
@@ -168,6 +189,7 @@ function ResourceManagement({ onActualizarEstadisticas }) {
                 nombre: editando.nombre.trim(),
                 categoria: editando.categoria,
                 unidad: editando.unidad.trim(),
+                cantidadTotal,
                 provincia: editando.provincia,
                 ubicacionAlmacen: editando.ubicacionAlmacen.trim(),
                 responsable: editando.responsable.trim()
@@ -545,20 +567,42 @@ function ResourceManagement({ onActualizarEstadisticas }) {
                         </div>
                     </div>
 
-                    <div className="form-grupo">
-                        <label htmlFor="editar-rec-almacen">
-                            Ubicación del almacén
-                        </label>
-                        <input
-                            id="editar-rec-almacen"
-                            value={editando.ubicacionAlmacen}
-                            onChange={e =>
-                                setEditando(actual => ({
-                                    ...actual,
-                                    ubicacionAlmacen: e.target.value
-                                }))
-                            }
-                        />
+                    <div className="form-row">
+                        <div className="form-grupo">
+                            <label htmlFor="editar-rec-cantidad">
+                                Cantidad total * (entregado: {editando.cantidadEntregada})
+                            </label>
+                            <input
+                                id="editar-rec-cantidad"
+                                type="number"
+                                min={editando.cantidadEntregada || 0}
+                                step="1"
+                                value={editando.cantidadTotal}
+                                onChange={e =>
+                                    setEditando(actual => ({
+                                        ...actual,
+                                        cantidadTotal: e.target.value
+                                    }))
+                                }
+                                required
+                            />
+                        </div>
+
+                        <div className="form-grupo">
+                            <label htmlFor="editar-rec-almacen">
+                                Ubicación del almacén
+                            </label>
+                            <input
+                                id="editar-rec-almacen"
+                                value={editando.ubicacionAlmacen}
+                                onChange={e =>
+                                    setEditando(actual => ({
+                                        ...actual,
+                                        ubicacionAlmacen: e.target.value
+                                    }))
+                                }
+                            />
+                        </div>
                     </div>
 
                     <div className="form-grupo">
