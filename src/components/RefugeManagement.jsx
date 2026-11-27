@@ -65,16 +65,31 @@ function RefugeManagement({ onActualizarEstadisticas }) {
     async function registrarRefugio(e) {
         e.preventDefault();
 
+        const nombre = formulario.nombre.trim();
+        const municipio = formulario.municipio.trim();
+        const direccion = formulario.direccion.trim();
+        const capacidadTotal = Number(formulario.capacidadTotal);
+
+        if (nombre.length < 3 || !formulario.provincia || !municipio || !direccion) {
+            setMensaje('Completa nombre (mínimo 3 caracteres), provincia, municipio y dirección.');
+            return;
+        }
+
+        if (!Number.isInteger(capacidadTotal) || capacidadTotal <= 0) {
+            setMensaje('La capacidad máxima debe ser un número entero mayor que cero.');
+            return;
+        }
+
         try {
             const respuesta = await api.crearRefugio({
-                nombre: formulario.nombre,
+                nombre,
                 provincia: formulario.provincia,
-                municipio: formulario.municipio,
-                direccion: formulario.direccion,
-                capacidadTotal: Number(formulario.capacidadTotal),
+                municipio,
+                direccion,
+                capacidadTotal,
                 encargado: {
-                    nombre: formulario.encargadoNombre || 'Por asignar',
-                    telefono: formulario.encargadoTelefono || 'No provisto'
+                    nombre: formulario.encargadoNombre.trim() || 'Por asignar',
+                    telefono: formulario.encargadoTelefono.trim() || 'No provisto'
                 }
             });
 
@@ -135,15 +150,36 @@ function RefugeManagement({ onActualizarEstadisticas }) {
     async function guardarEdicion(e) {
         e.preventDefault();
 
+        const capacidadTotal = Number(editando.capacidadTotal);
+        const espaciosOcupados = Number(editando.espaciosOcupados);
+
+        if (!editando.nombre.trim() || !editando.municipio.trim() || !editando.direccion.trim()) {
+            setMensaje('Nombre, municipio y dirección no pueden quedar vacíos.');
+            return;
+        }
+
+        if (!Number.isInteger(capacidadTotal) || capacidadTotal <= 0 || !Number.isInteger(espaciosOcupados) || espaciosOcupados < 0) {
+            setMensaje('La capacidad y los espacios ocupados deben ser números enteros válidos.');
+            return;
+        }
+
+        if (espaciosOcupados > capacidadTotal) {
+            setMensaje('Las personas alojadas no pueden superar la capacidad total del refugio.');
+            return;
+        }
+
         try {
             const respuesta = await api.actualizarRefugio(editando.id, {
-                nombre: editando.nombre,
+                nombre: editando.nombre.trim(),
                 provincia: editando.provincia,
-                municipio: editando.municipio,
-                direccion: editando.direccion,
-                capacidadTotal: Number(editando.capacidadTotal),
-                espaciosOcupados: Number(editando.espaciosOcupados),
-                encargado: editando.encargado
+                municipio: editando.municipio.trim(),
+                direccion: editando.direccion.trim(),
+                capacidadTotal,
+                espaciosOcupados,
+                encargado: {
+                    nombre: editando.encargado?.nombre?.trim() || 'Por asignar',
+                    telefono: editando.encargado?.telefono?.trim() || 'No provisto'
+                }
             });
 
             setMensaje(respuesta.mensaje);

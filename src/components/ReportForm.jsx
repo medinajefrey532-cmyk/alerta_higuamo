@@ -19,23 +19,74 @@ function ReportForm({ onRegistrar, loading }) {
         }
     });
 
-    // Actualiza dinámicamente el campo modificado usando la propiedad name del input o select.
+    // Estado para mostrar mensajes de validación local antes de enviar a la API.
+    const [errorLocal, setErrorLocal] = useState('');
+
+    // Actualiza dinámicamente el campo modificado; si pertenece a reportadoPor, actualiza el objeto anidado.
     function manejarCambio(e) {
         const { name, value } = e.target;
 
+        // Limpia el aviso local en cuanto el usuario corrige cualquier campo.
+        if (errorLocal) setErrorLocal('');
+
+        // Los campos 'nombre' y 'contacto' viven dentro de formulario.reportadoPor.
+        if (name === 'nombre' || name === 'contacto') {
+            setFormulario((anterior) => ({
+                ...anterior,
+                reportadoPor: {
+                    ...anterior.reportadoPor,
+                    [name]: value
+                }
+            }));
+            return;
+        }
+
+        // Actualiza los campos de primer nivel del formulario.
         setFormulario((anterior) => ({
             ...anterior,
             [name]: value
         }));
     }
 
-    // Envía los datos al padre (App.jsx) y limpia el formulario si el registro en la API fue exitoso.
+    // Valida coherencia local, envía los datos limpios a App.jsx y reinicia el formulario si todo salió bien.
     async function manejarEnvio(e) {
         e.preventDefault();
 
+        const tituloLimpio = formulario.titulo.trim();
+        const municipioLimpio = formulario.municipio.trim();
+        const comunidadLimpia = formulario.comunidad.trim();
+        const nombreLimpio = formulario.reportadoPor.nombre.trim();
+        const contactoLimpio = formulario.reportadoPor.contacto.trim();
+        const afectados = Math.max(0, Math.trunc(Number(formulario.afectadosEstimados) || 0));
+
+        if (tituloLimpio.length < 5) {
+            setErrorLocal('El título de la emergencia debe tener al menos 5 caracteres.');
+            return;
+        }
+
+        if (!formulario.tipo || !formulario.provincia || !municipioLimpio || !comunidadLimpia) {
+            setErrorLocal('Completa el tipo, la provincia, el municipio y la comunidad sin dejar espacios vacíos.');
+            return;
+        }
+
+        if (!contactoLimpio || !nombreLimpio) {
+            setErrorLocal('Ingresa el nombre y el contacto de la persona que reporta.');
+            return;
+        }
+
+        setErrorLocal('');
+
         const registrado = await onRegistrar({
             ...formulario,
-            afectadosEstimados: Number(formulario.afectadosEstimados)
+            titulo: tituloLimpio,
+            descripcion: formulario.descripcion.trim(),
+            municipio: municipioLimpio,
+            comunidad: comunidadLimpia,
+            afectadosEstimados: afectados,
+            reportadoPor: {
+                nombre: nombreLimpio,
+                contacto: contactoLimpio
+            }
         });
 
         if (registrado) {
@@ -237,6 +288,12 @@ function ReportForm({ onRegistrar, loading }) {
                         />
                     </div>
                 </div>
+
+                {errorLocal && (
+                    <p role="alert" className="mensaje-error">
+                        {errorLocal}
+                    </p>
+                )}
 
                 <button
                     type="submit"

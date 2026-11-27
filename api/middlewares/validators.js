@@ -68,6 +68,14 @@ function validarCrearIncidencia(req, res, next) {
     errores.push('La comunidad o sector es obligatorio.');
   }
 
+  // Valida que los afectados estimados no sean negativos ni inválidos
+  if (req.body.afectadosEstimados !== undefined) {
+    const afectados = Number(req.body.afectadosEstimados);
+    if (isNaN(afectados) || afectados < 0) {
+      errores.push('La cantidad de personas afectadas debe ser un número mayor o igual a 0.');
+    }
+  }
+
   // Valida prioridad si fue provista
   if (req.body.prioridad && !PRIORIDADES_VALIDAS.includes(req.body.prioridad)) {
     errores.push(`La prioridad debe ser una de: ${PRIORIDADES_VALIDAS.join(', ')}.`);
@@ -120,11 +128,11 @@ function validarCrearRefugio(req, res, next) {
     req.body.provincia = provNormalizada;
   }
 
-  if (!municipio || typeof municipio !== 'string') {
+  if (!municipio || typeof municipio !== 'string' || municipio.trim().length === 0) {
     errores.push('El municipio es obligatorio.');
   }
 
-  if (!direccion || typeof direccion !== 'string') {
+  if (!direccion || typeof direccion !== 'string' || direccion.trim().length === 0) {
     errores.push('La dirección es obligatoria.');
   }
 
@@ -194,11 +202,11 @@ function validarCrearRecurso(req, res, next) {
     errores.push('El nombre del recurso es obligatorio.');
   }
 
-  if (!categoria || typeof categoria !== 'string') {
+  if (!categoria || typeof categoria !== 'string' || categoria.trim().length === 0) {
     errores.push('La categoría del recurso es obligatoria (ej: agua, alimentos, salud, rescate).');
   }
 
-  if (!unidad || typeof unidad !== 'string') {
+  if (!unidad || typeof unidad !== 'string' || unidad.trim().length === 0) {
     errores.push('La unidad de medida es obligatoria (ej: botellones, raciones, cajas).');
   }
 
