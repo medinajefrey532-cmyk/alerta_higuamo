@@ -6,6 +6,8 @@ const fs = require('fs');
 
 const app = express();
 
+const pool = require('./config/database');
+
 // Controladores de rutas
 const incidenciasRoutes = require('./routes/incidencias.routes');
 const refugiosRoutes = require('./routes/refugios.routes');
@@ -23,15 +25,27 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Comprobación de disponibilidad de la API
-app.get('/api/health', (req, res) => {
-    res.status(200).json({
-        success: true,
-        mensaje: 'API Alerta Higuamo operativa',
-        region: 'Higuamo',
-        version: '2.0.0',
-        timestamp: new Date().toISOString()
-    });
+// Comprobación de disponibilidad de la API y conexión a PostgreSQL
+app.get('/api/health', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        res.status(200).json({
+            success: true,
+            mensaje: 'API Alerta Higuamo operativa',
+            region: 'Higuamo',
+            version: '2.0.0',
+            database: 'connected',
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        res.status(503).json({
+            success: false,
+            mensaje: 'API operativa pero sin conexión a PostgreSQL',
+            database: 'disconnected',
+            error: error.message,
+            timestamp: new Date().toISOString()
+        });
+    }
 });
 
 // Rutas REST: se conservan sin modificar

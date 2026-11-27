@@ -9,6 +9,7 @@
     "client": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "migrate": "node scripts/migrate-json-to-postgres.js",
     "test": "node api/tests/test-api.js"
   },
   "keywords": [

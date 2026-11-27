@@ -10,6 +10,12 @@ const pool = require('../api/config/database');
 async function migrar() {
   const carpeta = path.join(__dirname, '..', 'base_de_datos');
   try {
+    const schemaPath = path.join(carpeta, 'schema.sql');
+    if (!fs.existsSync(schemaPath)) throw new Error(`No se encontró ${schemaPath}`);
+    const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+    await pool.query(schemaSql);
+    console.log('Esquema PostgreSQL verificado/creado correctamente.');
+
     for (const entidad of ['incidencias', 'refugios', 'recursos']) {
       const archivo = path.join(carpeta, `${entidad}.json`);
       if (!fs.existsSync(archivo)) throw new Error(`No se encontró ${archivo}`);
