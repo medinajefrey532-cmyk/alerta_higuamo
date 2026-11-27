@@ -22,6 +22,7 @@ const incidenciasRoutes = require('./routes/incidencias.routes');
 const refugiosRoutes = require('./routes/refugios.routes');
 const recursosRoutes = require('./routes/recursos.routes');
 const estadisticasRoutes = require('./routes/estadisticas.routes');
+const authRoutes = require('./routes/auth.routes');
 
 // Importa los middlewares que capturan rutas inexistentes (404) y errores internos (500).
 const {
@@ -67,6 +68,7 @@ app.use('/api/incidencias', incidenciasRoutes);
 app.use('/api/refugios', refugiosRoutes);
 app.use('/api/recursos', recursosRoutes);
 app.use('/api/estadisticas', estadisticasRoutes);
+app.use('/api/auth', authRoutes);
 
 // Calcula la ruta absoluta donde Vite genera el frontend React compilado para producción.
 const rutaFrontend = path.join(__dirname, '..', 'dist');

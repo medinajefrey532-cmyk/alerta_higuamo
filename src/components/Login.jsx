@@ -1,8 +1,7 @@
 // Importa el hook useState de React para manejar el estado local del formulario de acceso.
 import { useState } from 'react';
-
-// Define la clave de acceso predeterminada del sistema institucional para proteger la web desplegada.
-const CLAVE_PREDETERMINADA = 'higuamo2026';
+// Importa el cliente de la API para validar la clave directamente contra PostgreSQL/Supabase.
+import { api } from '../services/api';
 
 // Define el componente funcional Login que recibe la función onIniciarSesion desde App.jsx.
 function Login({ onIniciarSesion }) {
@@ -10,11 +9,13 @@ function Login({ onIniciarSesion }) {
     const [clave, setClave] = useState('');
     // Estado booleano para alternar entre ocultar o mostrar los caracteres de la contraseña.
     const [mostrarClave, setMostrarClave] = useState(false);
-    // Estado para guardar el mensaje de error si el usuario envía una contraseña incorrecta.
+    // Estado booleano que indica si se está esperando respuesta del servidor.
+    const [verificando, setVerificando] = useState(false);
+    // Estado para guardar el mensaje de error si la API rechaza la contraseña o falla la conexión.
     const [error, setError] = useState('');
 
-    // Función manejadora que se ejecuta al enviar el formulario de inicio de sesión.
-    function manejarSubmit(evento) {
+    // Función manejadora asíncrona que envía la clave a POST /api/auth/login para validarla en Supabase.
+    async function manejarSubmit(evento) {
         // Evita que el navegador recargue la página al enviar el formulario HTML.
         evento.preventDefault();
 
@@ -25,17 +26,23 @@ function Login({ onIniciarSesion }) {
             return;
         }
 
-        // Compara la clave ingresada contra la contraseña predeterminada del sistema.
-        if (clave.trim() !== CLAVE_PREDETERMINADA) {
-            // Informa al usuario que la contraseña no coincide sin recargar la vista.
-            setError('Clave de acceso incorrecta. Verifique e intente nuevamente.');
-            return;
-        }
+        try {
+            // Activa el indicador de carga y limpia errores anteriores.
+            setVerificando(true);
+            setError('');
 
-        // Limpia cualquier mensaje de error previo antes de conceder el acceso.
-        setError('');
-        // Llama al callback del componente padre (App.jsx) para desbloquear la aplicación.
-        onIniciarSesion();
+            // Envía la clave al backend Express para verificarla en la tabla usuarios_acceso de Supabase.
+            await api.iniciarSesion(clave.trim());
+
+            // Si la API respondió HTTP 200, llama al callback de App.jsx para desbloquear la aplicación.
+            onIniciarSesion();
+        } catch (err) {
+            // Muestra el mensaje de error devuelto por la API (ej. clave incorrecta).
+            setError(err.message || 'No fue posible validar el acceso.');
+        } finally {
+            // Desactiva el estado de carga al finalizar la petición.
+            setVerificando(false);
+        }
     }
 
     // Renderiza la tarjeta institucional centrada con el logotipo, formulario y controles accesibles.
@@ -89,6 +96,7 @@ function Login({ onIniciarSesion }) {
                                 }}
                                 placeholder="Ingrese la clave institucional"
                                 autoComplete="current-password"
+                                disabled={verificando}
                                 autoFocus
                             />
                             {/* Botón secundario para alternar visibilidad de la contraseña */}
@@ -111,8 +119,12 @@ function Login({ onIniciarSesion }) {
                     )}
 
                     {/* Botón principal de envío con el color azul marino institucional */}
-                    <button type="submit" className="btn-primario login-boton">
-                        Ingresar al Sistema
+                    <button
+                        type="submit"
+                        className="btn-primario login-boton"
+                        disabled={verificando}
+                    >
+                        {verificando ? 'Verificando acceso...' : 'Ingresar al Sistema'}
                     </button>
                 </form>
             </section>

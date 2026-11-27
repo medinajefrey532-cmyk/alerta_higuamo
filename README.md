@@ -26,8 +26,7 @@ Usuario → Interfaz React (SPA) → API REST (Express) → Base de Datos Postgr
 ```
 
 ### Acceso a la Aplicación (Login)
-Para proteger la plataforma desplegada frente a modificaciones no autorizadas, el sistema incluye una pantalla de acceso institucional (`src/components/Login.jsx`) con contraseña predeterminada:
-* **Clave de acceso de demostración:** `higuamo2026`
+Para proteger la plataforma desplegada frente a modificaciones no autorizadas, el sistema incluye una pantalla de acceso institucional (`src/components/Login.jsx`) validada directamente contra PostgreSQL/Supabase mediante `POST /api/auth/login` (tabla `usuarios_acceso`), de modo que la contraseña no queda expuesta en el código fuente del repositorio.
 
 ---
 

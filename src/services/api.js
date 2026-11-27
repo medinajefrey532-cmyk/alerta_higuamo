@@ -131,5 +131,12 @@ export const api = {
 
     // ESTADÍSTICAS
     obtenerEstadisticas: () =>
-        request('/estadisticas')
+        request('/estadisticas'),
+
+    // AUTENTICACIÓN (validada en PostgreSQL/Supabase)
+    iniciarSesion: (clave) =>
+        request('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ clave })
+        })
 };

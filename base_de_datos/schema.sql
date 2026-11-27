@@ -111,6 +111,16 @@ CREATE TABLE IF NOT EXISTS recurso_historial_entregas (
   orden INTEGER NOT NULL
 );
 
+-- Tabla de acceso institucional para validar la clave desde PostgreSQL (sin exponerla en el frontend).
+CREATE TABLE IF NOT EXISTS usuarios_acceso (
+  id SERIAL PRIMARY KEY,
+  usuario TEXT NOT NULL UNIQUE,
+  clave TEXT NOT NULL,
+  rol TEXT NOT NULL DEFAULT 'Coordinador',
+  activo BOOLEAN NOT NULL DEFAULT TRUE,
+  fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Índices para acelerar los filtros por estado, provincia y ordenamiento por fecha.
 CREATE INDEX IF NOT EXISTS idx_incidencias_estado ON incidencias(estado);
 CREATE INDEX IF NOT EXISTS idx_incidencias_provincia ON incidencias(provincia);
