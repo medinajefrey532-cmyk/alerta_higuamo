@@ -7,6 +7,7 @@
 > **Integrantes del Equipo:**  
 > • **Jefrey Encarnación Medina** — Matrícula: **100687695**  
 > • **Jomil José Mota** — Matrícula: **100617004**
+> 
 > • **Felix De los Santos** — Matrícula: **CF3167**
 > 
 >
