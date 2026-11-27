@@ -23,16 +23,15 @@
   "author": "Equipo Alerta Higuamo",
   "license": "MIT",
   "dependencies": {
+    "@vitejs/plugin-react": "^6.2.1",
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
     "express": "^4.21.2",
     "leaflet": "^1.9.4",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^6.2.1",
+    "react-dom": "^19.3.1",
     "vite": "^8.3.6"
-  }
+  },
+  "devDependencies": {}
 }
