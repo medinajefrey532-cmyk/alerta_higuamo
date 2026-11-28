@@ -31,6 +31,7 @@ function MapRegional({ incidencias, refugios }) {
             scrollWheelZoom: true
         });
 
+        // Consumo de API externa de mapas (OpenStreetMap): Leaflet solicita los mosaicos PNG según subdominio {s}, zoom {z} y coordenadas {x}/{y}.
         L.tileLayer(
             'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
             {
@@ -151,6 +152,7 @@ function MapRegional({ incidencias, refugios }) {
         }
     }, [incidencias, refugios, filtro]);
 
+    // Cambia suavemente la vista del mapa (flyTo) hacia la provincia seleccionada, consultando nuevos cuadrantes a OpenStreetMap si cambia el zoom.
     function enfocarRegion(region) {
         const mapa = mapaRef.current;
         if (!mapa) return;
