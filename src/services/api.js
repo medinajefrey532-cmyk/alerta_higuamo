@@ -18,8 +18,25 @@ async function request(endpoint, options = {}) {
         }
     });
 
-    // Convierte la respuesta del servidor de texto JSON a objeto JavaScript.
-    const result = await response.json();
+    // Lee la respuesta como texto primero para evitar fallo de JSON vacío si el servidor está apagado.
+    const rawText = await response.text();
+    let result = null;
+
+    if (rawText) {
+        try {
+            result = JSON.parse(rawText);
+        } catch {
+            throw new Error(
+                'El servidor devolvió una respuesta inválida. Verifique que la API esté ejecutándose (npm start).'
+            );
+        }
+    }
+
+    if (!result) {
+        throw new Error(
+            'No se pudo conectar con el servidor de la API. Ejecute "npm start" en otra terminal.'
+        );
+    }
 
     // Si el código HTTP no es 2xx o la API indica success: false, lanza un error legible para la UI.
     if (!response.ok || result.success === false) {
